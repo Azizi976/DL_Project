@@ -187,3 +187,68 @@ ViT/STN: להמשך. השערה (לא מאומתת): מודל 1 ישנן ויי�
 - [ ] להעלות את התמונות החדשות של כל האזורים ל-`raw\` ולהריץ את הסקריפט.
 - [ ] להשיג תמונות טסט בלתי תלויות שמישהו אחר צילם (מי, מתי, באיזה טלפון). הן נשמרות בנפרד ולא נכנסות לאימון/ולידציה.
 - [ ] לסכם לטל מה הבנו מההוראות ולקבל אישור לפני שמתחילים לבנות את המחברת.
+
+---
+
+## KNN audit of experiment 1 (23.12) - task file `EXP1_KNN_AUDIT.md`
+
+**Tal's decision:** run the audit; never overwrite earlier work (old files stay as research documentation).
+
+**Done** (no training; split, `knn.pt`, results and notebooks unchanged):
+- New script `src/knn_audit.py`. Run: `.venv\Scripts\python.exe src\knn_audit.py`
+- Outputs in `outputs/exp1_compare/knn_audit/` (not in git): `gallery.html` + 11 `gallery_page_*.png`, `knn_audit.csv` (manual_cause / next_action kept on rerun), `coverage_vs_error.png`, `summary.md`.
+- Addition beyond the task file: 4 `similar_views_page_*.png` + `similar_view_*` columns, because the nearest-by-GPS photo often faces another direction, so the gallery alone cannot show the photo that makes the coverage flag "yes".
+- Reproduction matches the original run (val median 12.75 m, mean 19.16 m, 22/33 covered).
+
+**Measured:** within 10 m: nearest by GPS 24/33, KNN top-1 11/33, visual top-5 21/33. Median error 10.4 m with a similar view (n=22) vs 21.1 m without (n=11). Of the 11 covered queries with error > 10 m, the best similar view is in the visual top-10 for 8.
+
+**Observations from looking at similar_views pages 1-2 (hypotheses, only 6 cases viewed):** in IMG_7697/7695/7678/7680 the similar view shows the same buildings, but KNN preferred a photo with a similar foreground/composition (lawn, tree, path). In IMG_7686/7694 the "similar heading" photo shows only partly the same scene. Training was 11:00, validation 15:00 (different shadows).
+
+**Recommendations (not approved by Tal):**
+1. Add standing points near the 9 queries with no training photo within 10 m (list in `summary.md`; mostly the south edge, y about -24 to -36 m). Do not shoot at the exact validation positions/angles; cover the area in general, and keep the validation folder separate.
+2. Add headings at the standing points near IMG_7684 / IMG_7688, and shoot training photos also in the afternoon.
+3. Only after the new photos: try to improve the similarity step (the right view is often ranked close to the top).
+
+**Open:** fill `manual_cause` in `knn_audit.csv`; the 4 options from experiment 1 are still waiting for Tal.
+
+---
+
+## Experiments 2 and 3 (23.12) - task file `EXP1_NEXT_STEPS.md`
+
+**Tal's decisions:** GPS depth check and label correction are postponed (only flag); run the two experiments separately, new output folders.
+**Done:** `src/exp_followup_common.py`, `src/exp2_dinov2.py`, `src/exp3_angles.py`, `src/exp_followup_checks.py`; outputs in `outputs/exp2_dinov2/`, `outputs/exp3_angles/`; full tables in `EXP2_RESULTS.md`.
+**Result:** DINOv2 median 11.3 vs 12.8 m, p90 28.6 vs 41.9 m, within 10 m 15 vs 11 (10 photos better, 12 worse; bootstrap intervals include zero). Directions: 4 -> 18.2 m, 8 -> 13.1, 12 -> 12.4, all -> 12.8.
+**Recommendations (not approved):** DINOv2 (preliminary); 8-12 directions and more standing points, especially the south edge.
+**Open:** is a pretrained model (ResNet18 / DINOv2) allowed; Tal to approve the choice.
+
+---
+
+## Experiment 4 (23.12): directions per standing point with DINOv2
+
+**Tal's decision:** repeat the directions experiment (4/8/12/all) with DINOv2.
+**Done:** `src/exp4_angles_dinov2.py`, outputs `outputs/exp4_angles_dinov2/` (same selected photos and seeds as experiment 3).
+**Result (median m, ResNet18 -> DINOv2):** 4: 18.2 -> 16.6, 8: 13.1 -> 11.7, 12: 12.4 -> 11.7, all: 12.8 -> 11.3. p90 with all: 41.9 -> 28.6. 4 directions stays clearly weaker.
+
+---
+
+## Position map of the four areas (23.12)
+
+**Tal's decision:** plot only the four areas (not the trial or validation folders), orange before 16:00, blue from 16:00.
+**Done:** `src/plot_positions.py` -> `photo_positions_by_time.png`. Metadata scanned into `outputs/all_areas_scan/` (no copy), `dataset_root/` not touched.
+**Result:** 487 photos (Lawn 125, Area 26 94, Area 32-34 142, Mexican 126); 375 before 16:00, 112 after. 162 flagged with high GPS error.
+**Open, check with Tal:** `raw/מדשאה` now has 125 files, only 81 of the 340 photos used in experiments 1-4 are among them; `raw/Validation ניסוי 1` has 15 files, not 33. Upright JPG copies of the old photos are still in `dataset_root/images/`.
+
+---
+
+## Position map v2 (23.12), after Tal re-uploaded the photos
+
+**Done:** new scan in `outputs/all_areas_scan_v2/`, map `photo_positions_by_time_v2.png` (the first map and scan are kept; they used a faulty upload).
+**Result:** 1223 photos, all 22.12 (Lawn 427, Area 26 193, Area 32-34 301, Mexican 302); 993 before 16:00, 230 after; iPhone 17 626, iPhone 15 Pro 597; 361 flagged high GPS error. All 340 lawn training photos of experiments 1-4 are back in `raw/`.
+**Open:** `raw/` has no validation folder now (the 33-photo set exists as copies in `dataset_root/images/`).
+
+---
+
+## Satellite coverage map (23.12)
+
+**Done:** `src/plot_satellite.py` -> `photo_coverage_satellite.png` (Esri World Imagery zoom 18, about 0.5 m/pixel; green = within 5 m of a photo; `--radius` to change). Uses the v2 scan (1223 photos).
+**Seen on the map:** the largest open gaps are inside the Lawn (east side). Green near buildings may include roofs/walls (GPS error, circle size). If the figure goes into the report, keep the Esri credit and check the usage terms.
