@@ -1,0 +1,15 @@
+# Data and photos: never committed (shared drive only)
+raw/
+Demo_Photos/
+dataset_root/
+demo_dataset/
+
+# Training outputs, cache, weights
+outputs/
+*.pt
+*.pth
+
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
