@@ -4,9 +4,12 @@ Course project: **Campus Image-to-GPS Regression** (Deep Learning course, BGU). 
 The user, Tal, writes Hebrew: **reply to Tal in Hebrew**. Code, comments in the repo, the report and the README are in English (the report must be English).
 
 ## First, always
-1. Read `PROJECT_LOG.md` (what was decided, what was done, what is open).
-2. After every finished step, **append to `PROJECT_LOG.md`**: what you did, what you decided, what is next. Keep "Tal's decisions" separate from "recommendations".
+1. Read `docs/PROJECT_LOG.md` (what was decided, what was done, what is open).
+2. After every finished step, **append to `docs/PROJECT_LOG.md`**: what you did, what you decided, what is next. Keep "Tal's decisions" separate from "recommendations".
 3. Do not change a decision of Tal without asking.
+
+## Folder layout (see `docs/PROJECT_LAYOUT.md`)
+`src/` shared code, `experiments/` one script per experiment, `scripts/` standalone tools, `docs/` log, plan and results, `outputs/` generated files (maps in `outputs/maps/`). Run scripts from the project root.
 
 ## Rules for any model/agent working in this folder
 - Real data is only under `raw/` (one subfolder per area). `Demo_Photos/` is trial data: never train on it, never put it in `metadata_full.csv`.
@@ -16,12 +19,12 @@ The user, Tal, writes Hebrew: **reply to Tal in Hebrew**. Code, comments in the 
 - Keep paths as arguments, pin versions in `requirements.txt`, make training resumable (checkpoints), so the same code runs on Colab and on the university cluster.
 - Required deliverables (the PDF says deadline 12 January 2026, which is already past: **confirm the real date and PDF version with the lecturer**, do not assume): report PDF (English, up to 25 pages, ablation required), GitHub repo with README + requirements, `predict_gps(image: np.ndarray) -> np.ndarray` (input (H,W,3) RGB uint8; output shape (2,) float32 [lat, lon] absolute degrees), `gt.csv` (3 columns), data on a shared drive.
 
-## The metadata script: `extract_gps_metadata.py`
+## The metadata script: `src/extract_gps_metadata.py`
 Reads GPS from EXIF of phone photos (HEIC supported with `pillow-heif`) and builds the dataset.
 
     pip install pillow pillow-heif
-    python extract_gps_metadata.py raw --out dataset_root --copy
-    python extract_gps_metadata.py --out dataset_root --gt-only     # only at submission time
+    python src/extract_gps_metadata.py raw --out dataset_root --copy
+    python src/extract_gps_metadata.py --out dataset_root --gt-only     # only at submission time
 
 Options: `--max-error 10` (metres, flag threshold), `--drop-flagged`, `--exclude NAME`, `--gt`.
 
@@ -48,6 +51,6 @@ How it behaves (do not break these):
 **Leading rule (Tal, 22.12): keep it SIMPLE and like the lectures/practice sessions.** Plain PyTorch, a few small files (`dataset.py`, `models.py`, `train.py`, `utils.py`), explicit training loop with Adam, no frameworks, config systems or abstract classes, no test suite (one `--check` mode in `predict.py`). Add something the course did not teach only if the task needs it, with a one-line comment why. If unsure, leave it out and tell Tal.
 
 Decided (Tal): train **two models on an identical dataset and split** and choose on our own validation: (A) ResNet18 pretrained with a 2-output head, (B) a small CNN from scratch, baseline 0 = training centre, plus (C) KNN on frozen ResNet18 features. Stages 1-5 are a one-area case study; stage 6 expands; the independent test is opened once in stage 7.
-Recommended defaults (not yet confirmed by Tal): 5-layer CNN, MSE loss (L1 only as an ablation), local metres with R = 6,371,000 and one shared centre, metrics include the share within 5/10/20 m, three main ablations (pretrained or not, MSE vs L1, learning curve). Details: **`BUILD_PLAN.md`, follow it.**
+Recommended defaults (not yet confirmed by Tal): 5-layer CNN, MSE loss (L1 only as an ablation), local metres with R = 6,371,000 and one shared centre, metrics include the share within 5/10/20 m, three main ablations (pretrained or not, MSE vs L1, learning curve). Details: **`docs/BUILD_PLAN.md`, follow it.**
 
 Still open, do not assume: whether a pretrained model is allowed (ask the lecturer), the first area (parameter, default lawn), the submission date, who shoots the independent test photos, Colab vs cluster. Results on the 175 lawn photos are a pipeline check only.

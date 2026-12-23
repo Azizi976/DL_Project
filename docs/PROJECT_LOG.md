@@ -252,3 +252,20 @@ ViT/STN: להמשך. השערה (לא מאומתת): מודל 1 ישנן ויי�
 
 **Done:** `src/plot_satellite.py` -> `photo_coverage_satellite.png` (Esri World Imagery zoom 18, about 0.5 m/pixel; green = within 5 m of a photo; `--radius` to change). Uses the v2 scan (1223 photos).
 **Seen on the map:** the largest open gaps are inside the Lawn (east side). Green near buildings may include roofs/walls (GPS error, circle size). If the figure goes into the report, keep the Esri credit and check the usage terms.
+
+
+---
+
+## Folder reorganisation (23.12), after this text was written
+Files moved (see `docs/PROJECT_LAYOUT.md`): experiment scripts `src/exp*.py`, `src/knn_audit.py` -> `experiments/`; plot scripts -> `scripts/`; `src/exp_followup_common.py` -> `src/evaluation.py`; `extract_gps_metadata.py` -> `src/`; log, plan and result documents -> `docs/`; maps -> `outputs/maps/`.
+Old commands `python src\<script>.py` are now `python experiments\<script>.py`.
+
+---
+
+## Reorganisation by `docs/PROJECT_LAYOUT.md` (23.12)
+
+**Tal's decision:** reorganise the folders according to the layout file.
+**Done:** moves as listed in the note above; `_path.py` in `experiments/` and `scripts/`; `CLAUDE.md` paths updated. All experiment and plot scripts were run from the new places on a copy of `outputs/`: all passed, every CSV identical.
+**Deviation:** the metrics stay in `src/utils.py` (notebook 02 uses `utils.metrics`); `src/evaluation.py` is the renamed follow-up helper and imports them.
+**Not done (marked for later in the layout):** README.md, predict.py, `__init__.py` files, exp5, `raw/<date>/train|val` folders, pilot backup.
+**Open:** the planned `raw/<date>/val/<area>/<photographer>/` nesting needs a change in the extract script (today `area` = the whole subfolder path).

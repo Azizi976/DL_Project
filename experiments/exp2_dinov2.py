@@ -1,7 +1,8 @@
 """Experiment 2: does frozen DINOv2 ViT-S/14 pick a closer training photo than frozen ResNet18? (KNN, k=1)
 
-    python src/exp2_dinov2.py        # writes only into outputs/exp2_dinov2/
+    python experiments/exp2_dinov2.py        # writes only into outputs/exp2_dinov2/
 """
+import _path  # noqa: F401
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -12,7 +13,7 @@ from PIL import Image
 from torchvision import transforms
 
 from dataset import IMAGENET_MEAN, IMAGENET_STD
-from exp_followup_common import (DEVICE, IMAGE_DIR, check_reference, errors_m, load, md_table,
+from evaluation import (DEVICE, IMAGE_DIR, check_reference, errors_m, load, md_table,
                                  resnet_features, summarise)
 from utils import DL_OUTPUT_ROOT
 

@@ -1,21 +1,23 @@
 """Map of photo positions for the four areas, coloured by time of day (before / from 16:00).
-    python src/plot_positions.py
+    python scripts/plot_positions.py
 """
+import _path  # noqa: F401
 import argparse
+from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from utils import DL_OUTPUT_ROOT, PROJECT_DIR, gps_to_metres
+from utils import DL_OUTPUT_ROOT, gps_to_metres
 
 # English names (matplotlib does not draw Hebrew right-to-left). Only these four folders are plotted.
 AREAS = {"מדשאה": "Lawn", "מרחב 26": "Area 26", "מרחב 32-34": "Area 32-34", "מרחב המקסיקני": "Mexican area"}
 
 p = argparse.ArgumentParser()
-p.add_argument("--meta", default=DL_OUTPUT_ROOT / "all_areas_scan" / "metadata_full.csv")
-p.add_argument("--out", default=PROJECT_DIR / "photo_positions_by_time.png")
+p.add_argument("--meta", default=DL_OUTPUT_ROOT / "all_areas_scan_v2" / "metadata_full.csv")
+p.add_argument("--out", default=DL_OUTPUT_ROOT / "maps" / "photo_positions_by_time.png")
 p.add_argument("--evening-from", default="16:00")
 args = p.parse_args()
 
@@ -38,5 +40,6 @@ ax.set_ylabel("north (m)")
 ax.set_title(f"Photo positions, four areas ({len(df)} photos)")
 ax.legend()
 ax.grid(alpha=0.3)
+Path(args.out).parent.mkdir(parents=True, exist_ok=True)
 fig.savefig(args.out, dpi=150, bbox_inches="tight")
 print(len(df), "photos |", (~evening).sum(), "day |", evening.sum(), "evening ->", args.out)

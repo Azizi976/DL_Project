@@ -1,8 +1,9 @@
 """Experiment 1 audit: visual error analysis of C_knn_k1 on the validation photos. No training.
 
 Reads the saved split, knn.pt and headings; writes ONLY into --out. Run from the project folder:
-    python src/knn_audit.py
+    python experiments/knn_audit.py
 """
+import _path  # noqa: F401
 import argparse
 import html
 import json

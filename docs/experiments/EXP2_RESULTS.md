@@ -41,3 +41,10 @@ No missing coordinates, no point farther than 60 m from the training centre. 26 
 4. Add validation photos from the middle of the area, record an id per standing point, keep the original validation set separate.
 
 These results apply to the lawn, daytime, one phone.
+
+
+---
+
+## Folder reorganisation (23.12), after this text was written
+Files moved (see `docs/PROJECT_LAYOUT.md`): experiment scripts `src/exp*.py`, `src/knn_audit.py` -> `experiments/`; plot scripts -> `scripts/`; `src/exp_followup_common.py` -> `src/evaluation.py`; `extract_gps_metadata.py` -> `src/`; log, plan and result documents -> `docs/`; maps -> `outputs/maps/`.
+Old commands `python src\<script>.py` are now `python experiments\<script>.py`.

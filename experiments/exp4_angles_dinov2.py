@@ -1,8 +1,9 @@
 """Experiment 4: experiment 3 (directions per standing point) repeated with DINOv2 features.
 
 Same seeds and same selected photos as experiment 3, so the two models are compared on identical galleries.
-    python src/exp4_angles_dinov2.py        # writes only into outputs/exp4_angles_dinov2/
+    python experiments/exp4_angles_dinov2.py        # writes only into outputs/exp4_angles_dinov2/
 """
+import _path  # noqa: F401
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -11,7 +12,7 @@ import pandas as pd
 import torch
 
 from exp3_angles import QUOTAS, SEEDS
-from exp_followup_common import errors_m, load, md_table, summarise
+from evaluation import errors_m, load, md_table, summarise
 from utils import DL_OUTPUT_ROOT
 
 OUT = DL_OUTPUT_ROOT / "exp4_angles_dinov2"

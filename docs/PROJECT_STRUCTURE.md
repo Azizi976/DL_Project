@@ -78,3 +78,10 @@ DL_Project/
 - `dataset_root/` כולל רק את תמונות המדשאה והוולידציה של הניסויים, לא את כל 1223 התמונות.
 - ב-`raw/` אין כרגע תיקיית ולידציה.
 - קובצי המשימות והתוצאות עברו ל-`md_stepguide/`. אזכורים ישנים שלהם (ב-`PROJECT_LOG.md` למשל) מתייחסים לתיקייה הראשית.
+
+
+---
+
+## Folder reorganisation (23.12), after this text was written
+Files moved (see `docs/PROJECT_LAYOUT.md`): experiment scripts `src/exp*.py`, `src/knn_audit.py` -> `experiments/`; plot scripts -> `scripts/`; `src/exp_followup_common.py` -> `src/evaluation.py`; `extract_gps_metadata.py` -> `src/`; log, plan and result documents -> `docs/`; maps -> `outputs/maps/`.
+Old commands `python src\<script>.py` are now `python experiments\<script>.py`.

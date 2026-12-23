@@ -1,13 +1,14 @@
 """Experiment 2 figures in the style of experiment 1 (from the saved CSV, no model needed).
-    python src/exp2_figures.py
+    python experiments/exp2_figures.py
 """
+import _path  # noqa: F401
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from exp_followup_common import load
+from evaluation import load
 from utils import DL_OUTPUT_ROOT, gps_to_metres
 
 OUT = DL_OUTPUT_ROOT / "exp2_dinov2"

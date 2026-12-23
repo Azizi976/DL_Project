@@ -1,8 +1,10 @@
 """Photo positions on a satellite image, with the area covered within --radius metres of any photo.
-    python src/plot_satellite.py
+    python scripts/plot_satellite.py
 Imagery: Esri World Imagery tiles (only tile numbers are sent; no photos).
 """
+import _path  # noqa: F401
 import argparse
+from pathlib import Path
 import io
 import math
 import urllib.request
@@ -15,7 +17,7 @@ import pandas as pd
 from PIL import Image
 
 
-from utils import DL_OUTPUT_ROOT, PROJECT_DIR, R
+from utils import DL_OUTPUT_ROOT, R
 
 URL = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
 EARTH_PX = 2 * math.pi * 6378137  # Web Mercator circumference
@@ -41,7 +43,7 @@ def fetch_tile(z, x, y, cache):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--meta", default=DL_OUTPUT_ROOT / "all_areas_scan_v2" / "metadata_full.csv")
-    p.add_argument("--out", default=PROJECT_DIR / "photo_coverage_satellite.png")
+    p.add_argument("--out", default=DL_OUTPUT_ROOT / "maps" / "photo_coverage_satellite.png")
     p.add_argument("--zoom", type=int, default=18)
     p.add_argument("--radius", type=float, default=5.0, help="metres counted as covered around a photo")
     p.add_argument("--margin", type=float, default=30.0, help="metres of imagery around the photos")
@@ -90,6 +92,7 @@ def main():
     ax.set_title(f"Photo coverage on satellite imagery ({len(df)} photos)")
     ax.legend(loc="upper left")
     ax.axis("off")
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(args.out, dpi=150, bbox_inches="tight")
     print(f"{len(df)} photos, {m_per_px:.2f} m/pixel, image {w}x{h} -> {args.out}")
 

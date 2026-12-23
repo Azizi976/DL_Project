@@ -112,3 +112,10 @@ ResNet18 עם KNN. ממוצע וסטיית תקן על 10 חזרות.
 | הכול | 340 | 12.8 | 11.3 | 41.9 | 28.6 | 33% | 46% |
 
 קוד: `src/exp4_angles_dinov2.py`. תוצרים: `outputs/exp4_angles_dinov2/`.
+
+
+---
+
+## Folder reorganisation (23.12), after this text was written
+Files moved (see `docs/PROJECT_LAYOUT.md`): experiment scripts `src/exp*.py`, `src/knn_audit.py` -> `experiments/`; plot scripts -> `scripts/`; `src/exp_followup_common.py` -> `src/evaluation.py`; `extract_gps_metadata.py` -> `src/`; log, plan and result documents -> `docs/`; maps -> `outputs/maps/`.
+Old commands `python src\<script>.py` are now `python experiments\<script>.py`.

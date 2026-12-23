@@ -1,7 +1,8 @@
 """Experiment 3: how many viewing directions per standing point are needed? (ResNet18 features, KNN k=1)
 
-    python src/exp3_angles.py        # writes only into outputs/exp3_angles/
+    python experiments/exp3_angles.py        # writes only into outputs/exp3_angles/
 """
+import _path  # noqa: F401
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -9,7 +10,7 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import linear_sum_assignment
 
-from exp_followup_common import check_reference, errors_m, load, md_table, resnet_features, summarise
+from evaluation import check_reference, errors_m, load, md_table, resnet_features, summarise
 from utils import DL_OUTPUT_ROOT
 
 OUT = DL_OUTPUT_ROOT / "exp3_angles"

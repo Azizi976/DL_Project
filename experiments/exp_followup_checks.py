@@ -1,10 +1,11 @@
 """Follow-up checks: GPS label flags (nothing is removed or fixed), stability of ResNet18 vs DINOv2,
-and the validation photos that are still wrong with both.   python src/exp_followup_checks.py
+and the validation photos that are still wrong with both.   python experiments/exp_followup_checks.py
 """
+import _path  # noqa: F401
 import numpy as np
 import pandas as pd
 
-from exp_followup_common import RUN1, load
+from evaluation import RUN1, load
 from utils import DL_OUTPUT_ROOT, gps_to_metres
 
 OUT = DL_OUTPUT_ROOT / "exp2_dinov2"
