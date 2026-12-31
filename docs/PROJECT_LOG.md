@@ -269,3 +269,22 @@ Old commands `python src\<script>.py` are now `python experiments\<script>.py`.
 **Deviation:** the metrics stay in `src/utils.py` (notebook 02 uses `utils.metrics`); `src/evaluation.py` is the renamed follow-up helper and imports them.
 **Not done (marked for later in the layout):** README.md, predict.py, `__init__.py` files, exp5, `raw/<date>/train|val` folders, pilot backup.
 **Open:** the planned `raw/<date>/val/<area>/<photographer>/` nesting needs a change in the extract script (today `area` = the whole subfolder path).
+
+---
+
+## Summary PDF of the lawn results (29.12)
+
+**Tal's request:** one PDF in `outputs/` with (1) train/validation photo maps, (2) training/validation curves, (3) predictions vs true positions, (4) neighbour comparisons and success examples, (5) the experiments on the number of shooting directions.
+**Done:** `scripts/make_summary_pdf.py` -> `outputs/DL_Project_summary.pdf` (19 pages, Hebrew captions, English figure labels). No training and no new experiments; it reads the existing outputs, and draws the lawn train/val maps and the success examples from saved data. Intermediates in `outputs/summary_pdf/`.
+**Noted:** `docs/experiments/LAWN_SUMMARY_HE.md` section 11 says DINOv2 "within 10 m, all" = 46%; the CSVs give 15/33 = 45.5% (experiment 2 says 45%). The PDF uses the CSV value; the old document was not changed.
+**Note for the report:** the PDF is an internal summary; the course report must be in English.
+
+---
+
+## Campus collection of 29.12: extraction only (30.12) - task file `CAMPUS_DATA_AUDIT.txt`
+
+**Tal's decisions:** run only the extraction for now (no DINOv2, filtering simulations, coverage/leakage checks, maps or report). Produce four files: full metadata and 3-column gt, separately for train and validation.
+**Done:** `scripts/campus_audit_extract.py` then `scripts/campus_audit_tables.py` -> `outputs/campus_audit_2026-12-29/` (`train_metadata.csv`, `val_metadata.csv`, `train_gt.csv`, `val_gt.csv`, `folder_map.csv`, `exceptions.csv`, `centre.json`, `all_files.csv`). Source: `תמונות V2/` (read-only, added to `.gitignore`). `dataset_root/` not touched.
+**Counts:** 5500 files = 5470 unique photos + 20 exact copies + 1 screenshot + 9 desktop.ini. Train 4649, validation 821, all with GPS; no identical content across the two. Flagged (> 10 m): train 1562, validation 141 (kept, only flagged).
+**Choices (not approved):** rounds by capture hour (day_1 < 13:00, day_2 13:00-17:00, evening >= 17:00); photographer = unknown (not in the folders). Full tables list the copies and the screenshot with a status; gt files leave them out.
+**Next (only if Tal asks):** the rest of the task file (GPS quality, overlap, DINOv2, validation independence, simulations, Hebrew summary). The extraction also stored sharpness/exposure values (`all_files.csv`) and resized copies (`cache/`). No full-size `images/` folder was made. No commit.

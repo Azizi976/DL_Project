@@ -13,3 +13,6 @@ outputs/
 __pycache__/
 .ipynb_checkpoints/
 .venv/
+
+# New campus collection (photos: shared drive only)
+תמונות V2/
