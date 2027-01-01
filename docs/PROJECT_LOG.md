@@ -288,3 +288,87 @@ Old commands `python src\<script>.py` are now `python experiments\<script>.py`.
 **Counts:** 5500 files = 5470 unique photos + 20 exact copies + 1 screenshot + 9 desktop.ini. Train 4649, validation 821, all with GPS; no identical content across the two. Flagged (> 10 m): train 1562, validation 141 (kept, only flagged).
 **Choices (not approved):** rounds by capture hour (day_1 < 13:00, day_2 13:00-17:00, evening >= 17:00); photographer = unknown (not in the folders). Full tables list the copies and the screenshot with a status; gt files leave them out.
 **Next (only if Tal asks):** the rest of the task file (GPS quality, overlap, DINOv2, validation independence, simulations, Hebrew summary). The extraction also stored sharpness/exposure values (`all_files.csv`) and resized copies (`cache/`). No full-size `images/` folder was made. No commit.
+
+---
+
+## Campus audit 29.12, sections 3-5: checks and filtering simulations (31.12)
+
+**Tal's decision:** run sections 3-5 of `CAMPUS_DATA_AUDIT.txt`. Simulations only.
+**Done:** `scripts/campus_audit_base.py` (stops, DINOv2, calibration sheets), `campus_audit_analyze.py` (checks, scenarios, coverage, leakage), `campus_audit_figures.py` (maps, galleries). Outputs and `AUDIT_SUMMARY_HE.md` in `outputs/campus_audit_2026-12-29/`. No source photo touched, no filtering applied, no training, no commit.
+**Result:** 4,649 training / 821 validation photos, 908 estimated training stops. Spatial rule (3 m, 15 deg) removes 654 but the median similarity to the replacement is only 0.78 (GPS noise), so it is not a duplicate test. Conservative combination removes 53 with no coverage lost. GPS > 15 m removes 750 and 124 stops. Six validation photos to review for independence.
+**Choices (not approved):** stop gap 4 s / 15 m / full turn; visual threshold 0.95 within 5 m and 30 deg; severe blur lap_p90_tile < 100; added sensitivity scenario `conservative_direct_only`.
+**Recommendations (not approved):** later compare full data with `combined_conservative` and `visual_0.92`; do not filter by GPS error up front.
+**Open:** Tal to review the results and `galleries/train_val_suspects.jpg`.
+
+**31.12, review pack + bug fix:** Tal asked for five items -> `scripts/campus_audit_review_pack.py` -> `outputs/review_2026-12-31/`. Found that lawn day_1 training was shot by two iPhone 17 phones in parallel (names with and without " (1)"); the stop estimate interleaved them. Fixed (training stops 908 -> 914; removal counts unchanged); earlier results kept in `outputs/campus_audit_2026-12-29/before_stop_fix/`.
+
+---
+
+## campus_clean_v1 (31.12) - task file `CAMPUS_CLEAN_V1.txt`
+
+**Tal's decisions (after manual review):** manual map pin for four Mexican day_1 photos; drop the blurred photo and four training photos that overlap validation; dedupe only the 40 `visual` pairs, keeping the lower GPS error; lawn suspect sequence = one standing point (group median).
+**Done:** `scripts/campus_clean_v1.py`, loader `src/campus_clean.py`, `splits/campus_clean_v1.json`, `outputs/campus_clean_v1/`. Training 4,649 -> 4,604 (45 removed); validation 821, byte-identical. No training.
+**Pending:** lawn GPS correction. 30 candidates (`IMG_1866 (1)`-`IMG_1896 (1)`), boundaries not unambiguous, and their own GPS median is about 50 m from where similar day_2 photos place them, so a group median would keep that error.
+**Correction:** the "suspicious lawn sequence" in `review_2026-12-31/2_lawn_sequence` (two phones interleaved) was not the one Tal meant; it is this far-look-alike group.
+
+**31.12, lawn decision (Tal):** of every suspect lawn pair keep the photo with the lower reported GPS error. All 34 suspect day_1 photos (`IMG_1853-1856 (1)`, `IMG_1866-1896 (1)`) were less accurate than their day_2 look-alike, so they are left out; no GPS median. Training 4,570 (79 removed: 40 visual duplicates, 34 lawn, 4 overlap, 1 blur). Previous build kept in `outputs/campus_clean_v1/before_lawn_decision/`.
+
+---
+
+## Experiments 5-7, infrastructure and local DINOv2 (31.12) - task file `CAMPUS_EXP_5_7.txt`
+
+**Tal's decisions:** shared code and Colab notebook first; local and Colab kept fully separate; free Colab only; earlier experiments untouched.
+**Done:** `src/campus_exp.py`, `src/campus_train.py`, `experiments/exp5_{prepare,convnext,dino_knn,report}.py`, `notebooks/05_convnext_colab_free.ipynb`, package `outputs/campus_exp_5_7/package/campus_exp_package.zip` (171 MB). ConvNeXt load/gradient check and a resume test passed locally (resumed run identical to a continuous one). `src/train.py` not changed.
+**DINOv2 KNN (K=1):** 25/50/75/100% -> median 10.57/8.80/8.04/7.74 m, p90 48.9/36.5/31.9/26.8 m. K=1 best at 100%.
+**Choices (not approved):** subsets = round-robin over standing points per area x round; DINO input 224x294 as in exp. 2; ConvNeXt input 224x224 padded; downsample before the last stage stays frozen; losses in normalised units (Huber delta = 5 m converted).
+**Pending:** 7 ConvNeXt runs on Colab; DINOv3 (weights need access approval). Nothing committed.
+
+## DINOv3 local run (31.12)
+
+**Tal's decision:** download the DINOv3 weights (Meta access approved by e-mail) and run the pending experiment.
+**Done:** `dinov3_vits16_pretrain_lvd1689m-08c60483.pth` saved in `C:\Users\Talaz\models\` (outside the repo; signed URL not stored). Ran `experiments/exp5_dino_knn.py --dinov3-weights ...` and `exp5_report.py`. Added `torchmetrics==1.9.0` and `termcolor==3.4.0` to `requirements.txt` (the DINOv3 torch.hub repo imports them). Updated `EXP5_7_SUMMARY_HE.md`.
+**Result (K=1, 25/50/75/100%):** median 9.44/8.02/7.65/7.12 m, p90 30.9/26.4/22.3/21.5 m. Best at 100%: weighted K=3, median 6.88, p90 20.6 (K chosen on validation).
+**Note:** the DINOv3 hub repo is not pinned to a commit (DINOv2 is). Recommendation (not approved): pin it.
+**Next:** 7 ConvNeXt runs on Colab. Nothing committed.
+
+## DINOv2 + SALAD local run (31.12)
+
+**Tal's decision:** add DINOv2 + SALAD + KNN (original implementation and pretrained weights, no fine-tuning), same experiments as DINOv2/v3, separate feature cache, existing runs untouched.
+**Done:** new `experiments/exp5_salad_knn.py` (reuses `extract`/`run` from `exp5_dino_knn.py`, which is unchanged). Repo `serizba/salad` pinned at 6aede13; input 224x294; 8448-d descriptor; peak VRAM 0.86 GB. Report regenerated; previous report kept in `report_before_salad/`. Added `pytorch-lightning==2.6.6`, `pytorch-metric-learning==2.9.0` to `requirements.txt` (newer metric-learning needs numpy>=2.5, numpy stays 2.2.4).
+**Result (K=1, 25/50/75/100%):** median 7.20/6.58/5.96/5.62 m, p90 21.9/15.5/13.7/13.4 m. Best median: weighted K=5 (4.89, p90 12.0); best p90: weighted K=3 (5.02, 11.1).
+**Note:** released SALAD weights are ViT-B/14 only, so backbone size differs from the ViT-S runs.
+**Recommendation (not approved):** run frozen DINOv2 ViT-B/14 CLS to separate backbone size from SALAD.
+**Next:** 7 ConvNeXt runs on Colab. Nothing committed.
+
+## Experiment 8: DINOv3 multi-task head (31.12)
+
+**Tal's decision:** frozen DINOv3 ViT-S/16 + shared MLP (ReLU, dropout 0.2) + xy head (Huber) + 4-area head (CE), lambda 0/0.1/0.3/0.5, AdamW 1e-3, early stopping, max 50 epochs, cached embeddings, compare with DINOv3 KNN, separate directory.
+**Done:** `experiments/exp8_mtl.py`, outputs `outputs/exp8_mtl/` (results.md, all_runs.csv, comparison_by_group.csv, largest_errors.*). Existing experiments unchanged.
+**Choices (not approved):** hidden 256, batch 64; early stopping on 15% of training standing points, then retrain on all 4,570; 3 seeds; Huber delta 1.0 normalised (main) plus delta = 5 m as a check; 100% of the data only.
+**Result (median/mean/p90 m):** KNN k=1 7.12/10.55/21.5; MTL lambda 0: 11.82/14.66/28.9; 0.1: 12.65/15.35/29.2; 0.3: 13.24/15.83/29.6; 0.5: 13.23/15.95/29.7. Area head ~98% accurate when lambda > 0. Selected lambda = 0 (training holdout): the auxiliary task did not help.
+**Errors (lambda 0):** evening 46% of the worst 10% (28% of all); predictions pulled inwards from the edges of the areas.
+**Note:** best epochs are close to the 50 cap, so the head may be under-trained.
+**Recommendation (not approved):** check standardised embeddings and a longer cap, chosen on the training holdout.
+
+## Analysis of experiments 5-8 (31.12)
+
+**Tal's decision:** analyse the finished DINO, SALAD and MTL results (no retraining, ConvNeXt left alone), report-ready material and ZIP.
+**Done:** `scripts/analyze_results.py` -> `outputs/analysis_2026-12-31/` and `.zip`. Later: `--include-convnext` or `--convnext-zip <file>` (writes a new folder; path smoke-tested on a fake copy in the scratchpad). Report text files are fact outlines, not prose (course rule on AI text).
+**Result (preliminary):** chosen by the rule: SALAD K=3 weighted (median 5.02, mean 6.62, P90 11.14 m). All consistency checks passed. Validation is not independent (307/821 have a training photo within 2 m and 15 deg).
+**Finding:** IMG_3152-3159 (Mexican, evening) look like wrong GPS labels in validation (hypothesis, see VISUAL_OBSERVATIONS.md). Labels not changed.
+**Next:** Tal checks those labels on a map; ConvNeXt; independent test set. Nothing committed.
+
+## Colab notebook runs all ConvNeXt runs (1.1.2027)
+
+**Tal's decisions:** one `Run all` instead of editing `RUN` by hand; runs 1 and 2 are already done, continue from 3.
+**Done:** `notebooks/05_convnext_colab_free.ipynb` loops over `TO_RUN = [3,4,5,6,7]` (check, then training per run). The training script and the package are unchanged. Loop logic tested locally with a fake process; not yet run on Colab.
+**Choices (not approved):** out of memory retries with batch 8; any other failure stops the notebook.
+**Next:** Tal runs it on Colab.
+
+**1.1.2027, fix:** the open VS Code buffer overwrote the edited notebook with the old version while run 2 ran. Edit applied again, cell outputs cleared; the version with the outputs of run 2 is in `outputs/campus_exp_5_7/notebook_runs_1_2_outputs.ipynb`. Status on Drive: run 1 done (best val median 9.08 m), run 2 done (12.56 m), 3-7 waiting.
+
+## ConvNeXt runs 1-7 finished on Colab (1.1.2027)
+
+**Result** (best validation median, m; as printed by the status table): 100% Huber partial 9.08 (50 epochs); 50% 12.56 (39); 25% 15.46 (44); 75% 10.15 (50); MSE 9.56 (50); MAE 9.22 (50); all layers (`full`) 5.89 (42).
+**Recommendation (not approved):** continue with ConvNeXt-Tiny full fine-tuning; keep DINOv2+SALAD+KNN as the comparison. P90 and per-area results of run 7 not compared yet.
+**Next:** Tal downloads `campus_exp_colab_results.zip`; keep the run 7 folder on Drive (weights are not in the zip).

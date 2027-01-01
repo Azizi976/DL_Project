@@ -8,3 +8,10 @@ scipy==1.17.1
 pillow-heif==1.9.0
 torch==2.14.1
 torchvision==0.29.1
+
+# needed only to import the DINOv3 torch.hub repo (experiments/exp5_dino_knn.py)
+torchmetrics==1.9.0
+termcolor==3.4.0
+# needed only to import the SALAD torch.hub repo (experiments/exp5_salad_knn.py)
+pytorch-lightning==2.6.6
+pytorch-metric-learning==2.9.0
